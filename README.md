@@ -44,18 +44,20 @@ AI 不会改动任何参数数值。调用失败时，工具会自动退回逐�
 
 | 服务商 | 接口地址 | 说明 |
 |---|---|---|
-| Ollama（本机） | `http://localhost:11434/v1` | 完全离线。需要先设置环境变量 `OLLAMA_ORIGINS=*` 并重启 Ollama |
-| LM Studio（本机） | `http://localhost:1234/v1` | 完全离线。在本地服务器设置里打开 CORS |
-| OpenAI | `https://api.openai.com/v1` | 需要 API Key |
+| Claude（Anthropic API） | `https://api.anthropic.com/v1` | 需要 API Key |
+| GPT（OpenAI） | `https://api.openai.com/v1` | 需要 API Key |
+| Gemini（Google） | `https://generativelanguage.googleapis.com/v1beta/openai` | 需要 API Key（在 Google AI Studio 申请） |
+| Grok（xAI） | `https://api.x.ai/v1` | 需要 API Key |
 | DeepSeek | `https://api.deepseek.com/v1` | 需要 API Key |
 | 通义千问（阿里云百炼） | `https://dashscope.aliyuncs.com/compatible-mode/v1` | 需要 API Key |
 | Kimi（月之暗面） | `https://api.moonshot.cn/v1` | 需要 API Key |
-| Claude API（Anthropic） | `https://api.anthropic.com/v1` | 需要 API Key |
+| Ollama（本机） | `http://localhost:11434/v1` | 完全离线。需要先设置环境变量 `OLLAMA_ORIGINS=*` 并重启 Ollama |
+| LM Studio（本机） | `http://localhost:1234/v1` | 完全离线。在本地服务器设置里打开 CORS |
 | 其他 OpenAI 兼容接口 | 自填 | 通常以 `/v1` 结尾 |
 
 注意：
 
-- 面板里预填的模型名只是示例，以各服务商控制台里的为准。
+- 预填的模型名可能会过时。填好 Key 后点「获取可用模型」，可以直接从服务商那里拉取最新的模型列表来选。
 - API Key 只保存在你自己的浏览器里，直接发给服务商。不要在别人能用的电脑上保存 Key。
 - 有些云端接口不允许浏览器直接调用（跨域 / CORS 限制）。如果遇到这种情况，需要在中间加一个简单的转发服务。
 
