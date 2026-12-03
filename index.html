@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拓竹打印参数向导</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient workshop mentor — plain words, one decision at a time, says "why" for every number.
+   IDEA: a slicer job ticket that fills itself in while you talk, then becomes the preset file.
+   PICTURE: the live chat beside the ticket; the hook layer-line diagram is the one drawing that teaches.
+   COLOUR and TYPE: warm plate-white ground, graphite ink, filament orange as the single sharp accent, teal for "good". Archivo + system CJK.
+   LAYOUT: chat left, sticky ticket right; stacks below 900px with the ticket after the chat. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f2ee,#121415);--panel:light-dark(#ffffff,#1b1e20);--ink:light-dark(#16181a,#eceae6);
+--mute:light-dark(#5d6266,#9aa0a4);--line:light-dark(#dedad3,#2c3033);--acc:#ff5a1f;--acc-ink:light-dark(#c2410c,#ff8a5c);
+--ok:light-dark(#0f7480,#4cc3cf);--bad:light-dark(#c62828,#ff6b6b);--soft:light-dark(#f0ede7,#23272a);--bot:light-dark(#eef1f2,#22272a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Archivo","PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB",system-ui,sans-serif;overflow-x:clip}
+header{padding:28px max(5vw,16px) 8px;max-width:1320px;margin:0 auto;display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0;font-weight:800;font-stretch:110%;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--mute);max-width:60ch}
+.wrap{max-width:1320px;margin:0 auto;padding:16px max(5vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;height:min(78vh,820px);min-height:520px}
+@media(max-width:900px){.chat{height:auto;min-height:0}.log{max-height:70vh}}
+.log{flex:1;overflow-y:auto;padding:20px 18px 8px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.msg{max-width:88%;padding:10px 14px;border-radius:14px;white-space:pre-wrap}
+.bot{background:var(--bot);border-top-left-radius:4px;align-self:flex-start}
+.me{background:var(--ink);color:var(--bg);border-top-right-radius:4px;align-self:flex-end;display:flex;gap:10px;align-items:baseline}
+.me button{background:none;border:0;color:inherit;opacity:.7;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0;min-height:0}
+.me button:hover{opacity:1}
+.note{font-size:14px;color:var(--mute)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;padding:6px 18px 12px}
+.chip{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:9px 15px;font:inherit;font-size:15px;cursor:pointer;min-height:44px;text-align:left}
+.chip:hover{border-color:var(--acc)}
+.chip.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--panel))}
+.chip small{color:var(--acc-ink);font-weight:700;margin-left:6px}
+.chip.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+form.in{display:flex;gap:8px;padding:12px 18px 18px;border-top:1px solid var(--line)}
+form.in input{flex:1;font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;background:var(--ink);color:var(--bg);font-weight:700}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn.acc{background:var(--acc);color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ticket{background:var(--panel);border:1px solid var(--line);border-radius:18px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}
+@media(max-width:900px){.ticket{position:static;max-height:none}}
+.tk-head{padding:18px 20px 14px;border-bottom:2px dashed var(--line);display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.tk-head h2{margin:0;font-size:22px;line-height:1.2}
+.tk-head span{color:var(--mute);font-size:14px}
+.sec{padding:16px 20px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.sec h3{margin:0 0 10px;font-size:17px}
+dl.ans{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:15px}
+dl.ans dt{color:var(--mute)}dl.ans dd{margin:0}
+.big{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}
+.big div{display:flex;flex-direction:column}
+.big b{font-size:clamp(24px,3vw,32px);line-height:1.1;font-stretch:112%;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big span{font-size:13px;color:var(--mute)}
+.mat{font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1;font-stretch:112%;color:var(--acc-ink)}
+ul{margin:8px 0 0;padding-left:20px}li{margin:3px 0}
+.warn{border-left:4px solid var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--panel));padding:10px 14px;border-radius:0 10px 10px 0;margin:8px 0;font-size:15px}
+.tip{border-left:4px solid var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--panel));padding:10px 14px;border-radius:0 10px 10px 0;margin:8px 0;font-size:15px}
+.orient{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.orient figure{margin:0;background:var(--soft);border-radius:12px;padding:10px;text-align:center}
+.orient svg{width:100%;height:150px;display:block}
+.orient figcaption{font-size:14px;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.v{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.why{color:var(--mute);font-size:13.5px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+pre{background:var(--soft);padding:12px;border-radius:10px;font-size:12.5px;max-height:260px;overflow:auto;margin:10px 0 0}
+details summary{cursor:pointer;font-weight:700;min-height:32px}
+ol{margin:6px 0 0;padding-left:22px}
+.empty{color:var(--mute);font-size:15px}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.aitag{font-size:12px;font-weight:700;color:var(--ok);margin-right:6px;white-space:nowrap}
+.me .aitag{color:inherit;opacity:.75}
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-start;justify-content:center;padding:5vh 16px;z-index:8;overflow-y:auto}
+.ov.show{display:flex}
+.pnl{background:var(--panel);border-radius:18px;padding:22px;width:min(520px,100%);display:grid;gap:12px}
+.pnl h2{margin:0;font-size:22px}
+.pnl label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.pnl input,.pnl select{font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.pnl .chk{display:flex;gap:8px;align-items:center;color:var(--ink)}
+.pnl .chk input{min-height:0;width:18px;height:18px}
+.aimsg{font-size:14px;margin:0;white-space:pre-wrap}
+.aimsg.ok{color:var(--ok)}.aimsg.err{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+.typing{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){.typing{animation:none}.log{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-weight:400}.stack td:empty{display:none}.orient{grid-template-columns:1fr}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div>
+    <h1>拓竹打印参数向导</h1>
+    <p>回答几个问题，生成一份能导入 Bambu Studio 的工艺预设，外加摆放方向和耗材建议。非官方工具，支持 0.2 / 0.4 / 0.6 / 0.8 mm 喷嘴。</p>
+  </div>
+  <div class="hbtns"><button class="btn alt" id="aiBtn" type="button">AI 模型：未启用</button><button class="btn alt" id="reset" type="button">重新开始</button></div>
+</header>
+<main class="wrap">
+  <section class="chat" aria-label="对话">
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="opts" id="opts"></div>
+    <form class="in" id="form">
+      <input id="txt" autocomplete="off" placeholder="也可以直接打字回答…" aria-label="输入回答">
+      <button class="btn" type="submit">发送</button>
+    </form>
+  </section>
+  <aside class="ticket" id="ticket" aria-label="打印单"></aside>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<div class="ov" id="aiOv"><div class="pnl" role="dialog" aria-modal="true" aria-labelledby="aiT">
+  <h2 id="aiT">AI 模型设置</h2>
+  <p class="note" style="margin:0">不启用也能正常使用。启用后，AI 会读懂你的一句话描述，自动填好能判断的问题，还能回答关于打印方案的提问。打印参数始终由内置规则计算，AI 不会改动数值。</p>
+  <label>服务商<select id="aiP"></select></label>
+  <label id="rowUrl">接口地址<input id="aiUrl" autocomplete="off" spellcheck="false"></label>
+  <label id="rowModel">模型名<input id="aiModel" autocomplete="off" spellcheck="false" placeholder="以厂商控制台里的模型名为准"></label>
+  <label id="rowKey">API Key<input id="aiKey" type="password" autocomplete="off" spellcheck="false"></label>
+  <label class="chk" id="rowRem"><input type="checkbox" id="aiRem" checked>在这台电脑的浏览器里记住 Key</label>
+  <p class="note" id="aiHelp" style="margin:0"></p>
+  <p class="aimsg" id="aiMsg"></p>
+  <div class="acts" style="margin:0"><button class="btn acc" type="button" id="aiSave">保存</button><button class="btn alt" type="button" id="aiTest">测试连接</button><button class="btn alt" type="button" id="aiClose">关闭</button></div>
+</div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- 打印机（预设名称已对照 Bambu Studio 官方配置库） ---------- */
+const PR=[
+ {v:'A1M',l:'A1 mini',e:false},{v:'A1',l:'A1',e:false},{v:'P1P',l:'P1P',e:false},
+ {v:'P1S',l:'P1S',e:true,code:'X1C'},{v:'X1C',l:'X1 / X1C / X1E',e:true},{v:'P2S',l:'P2S',e:true},
+ {v:'H2S',l:'H2S',e:true},{v:'H2D',l:'H2D',e:true},{v:'H2DP',l:'H2D Pro',e:true},{v:'H2C',l:'H2C',e:true},
+ {v:'X2D',l:'X2D',e:null},{v:'A2L',l:'A2L',e:null},{v:'H3C',l:'H3C',e:null},{v:'P3C',l:'P3C',e:null}];
+const pr=v=>PR.find(p=>p.v===v);
+
+/* ---------- 物品类别 ---------- */
+const CAT={
+ hook:{n:'挂钩',k:/挂钩|钩子|钩|衣帽|挂包|挂毛巾|挂/,hard:'hard'},
+ bracket:{n:'墙面支架 / 置物架',k:/支架|托架|层板|置物架|架子|壁挂|搁板|墙上|上墙|托/,hard:'hard'},
+ mech:{n:'机械零件（齿轮、卡扣、连接件）',k:/齿轮|轴|零件|配件|替换|旋钮|连接|卡扣|铰链|合页|轴承|螺丝|螺母|夹子|把手/,hard:'tough'},
+ tool:{n:'工具 / 夹具',k:/工具|夹具|扳手|治具|量具|模板/,hard:'hard'},
+ container:{n:'收纳盒 / 容器',k:/收纳|盒|容器|笔筒|托盘|整理|抽屉|分格|罐/,hard:'hard'},
+ enclosure:{n:'电子外壳',k:/外壳|壳体|树莓派|arduino|电路|机箱|遥控|充电/i,hard:'hard'},
+ decor:{n:'摆件 / 手办 / 模型',k:/摆件|手办|模型|雕像|人偶|公仔|装饰|礼物|恐龙|动物|小人|浮雕|奖杯/,hard:'hard'},
+ vase:{n:'花瓶 / 花盆',k:/花瓶|花盆|花器|瓶/,hard:'hard'},
+ flex:{n:'软性件（手机壳、垫子、表带）',k:/手机壳|软|垫|脚垫|密封|表带|tpu|保护套|减震|防滑/i,hard:'soft'},
+ cosplay:{n:'大型道具 / 面具 / 头盔',k:/头盔|面具|cos|道具|盔甲|剑|武器模型/i,hard:'hard'},
+ other:{n:'其他 / 不确定',k:/$^/,hard:'hard'}};
+const guessCat=t=>{for(const[k,c]of Object.entries(CAT))if(c.k.test(t))return k;return 'other'};
+const LOADED=['hook','bracket','mech','tool'];
+
+/* ---------- 耗材 ---------- */
+const M={
+ PLA:{n:'PLA',st:'Bambu PLA Basic',plate:'冷打印板（SuperTack）或纹理 PEI 板',dry:'一般不用烘；放久受潮可 50–55°C 烘 8 小时',heat:'约 55°C 开始变软'},
+ PLAT:{n:'PLA Tough+',st:'Bambu PLA Tough+',plate:'冷打印板或纹理 PEI 板',dry:'一般不用烘',heat:'约 55°C 开始变软'},
+ PETG:{n:'PETG HF',st:'Bambu PETG HF',plate:'纹理 PEI 板（光面 PEI 要先涂胶，不然会粘太牢撕伤板面）',dry:'建议 65°C 烘 8 小时',heat:'约 70°C'},
+ PETGCF:{n:'PETG-CF',st:'Bambu PETG-CF',abr:1,plate:'纹理 PEI 板',dry:'建议 65°C 烘 8 小时',heat:'约 75°C'},
+ ABS:{n:'ABS',st:'Bambu ABS',enc:1,plate:'纹理 PEI 板或工程板 + 胶水',dry:'80°C 烘 4–8 小时',heat:'约 90°C'},
+ ASA:{n:'ASA',st:'Bambu ASA',enc:1,plate:'纹理 PEI 板或工程板 + 胶水',dry:'80°C 烘 4–8 小时',heat:'约 95°C，抗紫外线'},
+ TPU:{n:'TPU 95A HF',st:'Bambu TPU 95A HF',noams:1,plate:'纹理 PEI 板',dry:'必须烘：70°C 约 8 小时',heat:'—'},
+ PACF:{n:'PAHT-CF',st:'Bambu PAHT-CF',enc:1,abr:1,plate:'工程板 + 胶水',dry:'必须烘：80°C 约 12 小时，最好边烘边打',heat:'很高，可耐 150°C 以上'}};
+
+/* ---------- 问题流程 ---------- */
+const S={};let hist=[];
+const STEPS=[
+ {id:'printer',q:()=>'你好！我来帮你配一份打印参数。\n先说说你用的是哪台拓竹打印机？',opts:()=>PR.map(p=>({v:p.v,l:p.l}))},
+ {id:'enc',skip:()=>!S.printer||pr(S.printer).e!==null,q:()=>'这台机器有封闭的机箱或罩子吗？（决定能不能打 ASA、ABS 这类怕冷风的材料）',
+  opts:()=>[{v:'1',l:'有，是封闭的'},{v:'0',l:'没有，开放式'}]},
+ {id:'item',input:1,q:()=>'你想打印什么？一句话描述就行，比如「墙上挂书包的挂钩」「给孩子的恐龙摆件」。',
+  opts:()=>['墙上挂包的挂钩','手办摆件','桌面收纳盒','替换用的齿轮','TPU 手机壳','装饰花瓶'].map(x=>({v:x,l:x}))},
+ {id:'cat',q:()=>{const g=guessCat(S.item);return g==='other'?'我没太确定它属于哪一类，帮我选一个最接近的：':`听起来是「${CAT[g].n}」，对吗？不对的话选正确的类别：`},
+  opts:()=>{const g=guessCat(S.item);const o=Object.entries(CAT).map(([v,c])=>({v,l:c.n}));const i=o.findIndex(x=>x.v===g);const [f]=o.splice(i,1);if(g!=='other')f.l='对，'+f.l;return [f,...o]}},
+ {id:'load',skip:()=>!LOADED.includes(S.cat),q:()=>'它大概要承受多重？（把偶尔拉一下、碰一下的力也算上）',
+  opts:()=>[{v:'0',l:'基本不受力'},{v:'1',l:'0.5 kg 以内（钥匙、毛巾）'},{v:'2',l:'0.5–2 kg（书包、外套）'},{v:'3',l:'2–5 kg（工具、小家电）'},{v:'4',l:'5 kg 以上'}]},
+ {id:'env',multi:1,q:()=>'它会在什么环境里用？可以多选，选好点「确定」。',
+  pre:()=>{const t=S.item||'',a=[];if(/车|出风口|仪表/.test(t))a.push('hot');if(/户外|阳台|花园|室外/.test(t))a.push('sun');if(/浴室|厨房|淋浴|花盆|装水/.test(t))a.push('water');return a.length?a:['room']},
+  opts:()=>[{v:'room',l:'室内常温'},{v:'sun',l:'户外 / 阳光直晒'},{v:'hot',l:'车里或靠近热源（超过 60°C）'},{v:'water',l:'会碰水、潮湿或要装水'},{v:'food',l:'会接触食物或嘴'}]},
+ {id:'hard',q:()=>'你希望它摸起来是什么手感？',rec:()=>CAT[S.cat].hard,
+  opts:()=>[{v:'hard',l:'硬挺，不变形'},{v:'tough',l:'有点韧性，能稍微弯不脆断'},{v:'soft',l:'柔软有弹性，像橡胶'}]},
+ {id:'mat',q:()=>'材料方面，你有想用的吗？不确定就交给我推荐。',rec:()=>'auto',
+  opts:()=>[{v:'auto',l:'帮我推荐'},{v:'PLA',l:'PLA'},{v:'PETG',l:'PETG'},{v:'ABS',l:'ABS'},{v:'ASA',l:'ASA'},{v:'TPU',l:'TPU'},{v:'PETGCF',l:'PETG-CF'},{v:'PACF',l:'PA-CF / PAHT-CF'}]},
+ {id:'sup',q:()=>'模型有没有悬空的部分？（比如伸出去的手臂、拱桥、帽檐）',rec:()=>'auto',
+  opts:()=>[{v:'auto',l:'不确定，帮我判断'},{v:'yes',l:'有明显悬空'},{v:'flat',l:'底面平整，基本没悬空'},{v:'no',l:'不想加支撑'}]},
+ {id:'color',q:()=>'颜色和外观有什么要求？',
+  opts:()=>[{v:'one',l:'单色就好'},{v:'multi',l:'多色（我有 AMS）'},{v:'matte',l:'哑光质感'},{v:'silk',l:'丝绸光泽'},{v:'clear',l:'透明 / 半透明'},{v:'glow',l:'夜光'}]},
+ {id:'prio',q:()=>'快完成了。你更看重哪一点？',
+  opts:()=>[{v:'bal',l:'均衡'},{v:'look',l:'外观精细'},{v:'strong',l:'结实耐用'},{v:'fast',l:'打印快一点'}]},
+ {id:'size',q:()=>'模型大概多大？',
+  opts:()=>[{v:'s',l:'小（5 cm 以内）'},{v:'m',l:'中（5–15 cm）'},{v:'l',l:'大（15 cm 以上）'},{v:'tall',l:'又高又细'}]},
+ {id:'noz',q:()=>'最后确认一下喷嘴。你打算用多大的喷嘴？（双喷嘴机型按这次主要用的那个选）',rec:()=>recNoz(),
+  opts:()=>[{v:'0.4',l:'0.4 mm（标配，最通用）'},{v:'0.2',l:'0.2 mm（极精细的小件）'},{v:'0.6',l:'0.6 mm（更快、更结实）'},{v:'0.8',l:'0.8 mm（大件快打）'}]},
+ {id:'nozt',skip:()=>{if(!('noz' in S))return false;try{const r=compute();return !(r.m.abr||S.color==='glow')}catch(e){return false}},
+  q:()=>{let n='这种耗材';try{n=compute().m.n}catch(e){}return `${n} 含有磨料，会磨损喷嘴。你的喷嘴是什么材质？`},
+  opts:()=>[{v:'hard',l:'硬化钢'},{v:'ss',l:'不锈钢（普通喷嘴）'},{v:'unk',l:'不清楚'}]}];
+function recNoz(){const c=S.cat,z=S.size;if(c==='decor'&&z==='s'&&S.prio==='look')return '0.2';if(z==='l'&&(['cosplay','vase','container'].includes(c)||S.prio==='fast'))return '0.6';if(LOADED.includes(c)&&+S.load>=3&&z!=='s')return '0.6';return '0.4'}
+const ASKED_LABEL={printer:'打印机',enc:'机箱',item:'物品',cat:'类别',load:'承重',env:'环境',hard:'手感',mat:'材料',sup:'支撑',color:'外观',prio:'侧重',size:'尺寸',noz:'喷嘴',nozt:'喷嘴材质'};
+
+/* ---------- 计算 ---------- */
+function compute(){
+ const p=pr(S.printer),code=p.code||p.v,n=+(S.noz||'0.4'),enc=p.e===null?S.enc==='1':p.e;
+ const env=S.env||[],hot=env.includes('hot'),sun=env.includes('sun'),water=env.includes('water'),food=env.includes('food');
+ const load=+(S.load||0),cat=S.cat,warn=[],tips=[],why=[];let mk,alt=null;
+ // ---- 推荐耗材
+ if(S.hard==='soft'||cat==='flex'){mk='TPU';why.push('你要的是柔软有弹性的手感，只有 TPU 能做到。')}
+ else if(hot){if(load>=3&&enc){mk='PACF';why.push('高温环境加上较重的负载，PAHT-CF 耐热又刚硬。')}
+  else if(enc){mk='ASA';why.push('车内夏天能到 70–80°C 以上，PLA 会软掉变形；ASA 耐热约 95°C。')}
+  else{mk='PETG';why.push('高温环境本该用 ASA，但开放式机器打 ASA 很容易翘边开裂，所以退而求其次用 PETG（耐热约 70°C）。');warn.push('PETG 放在夏天暴晒的车里仍有变形风险。条件允许的话，用带封闭机箱的机器打 ASA。')}}
+ else if(sun){mk=enc?'ASA':'PETG';why.push(enc?'户外有紫外线和日晒，ASA 抗老化最好，不会发黄变脆。':'户外用 PETG 比 PLA 耐晒耐热得多；开放式机器不适合打 ASA。')}
+ else if(load>=4){if(enc){mk='PACF';alt='PETG-CF + 6 层墙';why.push('5 kg 以上属于重载，PAHT-CF 强度和抗蠕变都最好。')}else{mk='PETGCF';alt='PETG HF + 6 层墙';why.push('5 kg 以上属于重载。开放式机器打不好尼龙，PETG-CF 是最稳妥的选择。')}}
+ else if(load===3){mk='PETGCF';alt='PETG HF + 6 层墙';why.push('2–5 kg 长期挂着，PLA 会慢慢「蠕变」下垂甚至突然断；PETG-CF 更硬也更抗蠕变。')}
+ else if(load===2){mk='PETG';alt='PLA Tough+';why.push('0.5–2 kg 的负载，PETG 有韧性，受力时先弯不先断，比 PLA 安全。')}
+ else if(load===1){mk='PLAT';alt='PETG HF';why.push('轻负载，PLA Tough+ 比普通 PLA 更耐冲击，好打又结实。')}
+ else if(water){mk='PETG';why.push('经常碰水，PETG 吸水少、层间更密实，更适合潮湿环境。')}
+ else if(cat==='mech'||cat==='tool'||S.hard==='tough'){mk='PETG';alt='PLA（只做原型试装时）';why.push('功能件要有韧性，PETG 不容易脆断，耐磨也比 PLA 好。')}
+ else if(cat==='enclosure'){mk='PETG';why.push('电子元件会发热，PETG 比 PLA 耐热，不容易变形。')}
+ else{mk='PLA';why.push('观赏为主、不受力，PLA 最好打、细节最好、颜色选择最多。')}
+ if(load>=4)warn.push('5 kg 以上请务必用金属螺丝固定，最好再加金属挂件分担。打印件不要挂在人头顶上方或会砸到人的地方。');
+ const auto=S.mat==='auto';let use=auto?mk:S.mat;
+ if(!auto&&S.mat!==mk){
+  const bad=[];
+  if(S.mat==='PLA'&&(hot||sun))bad.push('PLA 在高温或暴晒下会软化变形');
+  if(S.mat==='PLA'&&load>=2)bad.push('PLA 长期受力会蠕变，而且断起来是突然脆断');
+  if(S.mat==='TPU'&&S.hard!=='soft')bad.push('TPU 是软的，做不了硬挺的零件');
+  if(S.mat!=='TPU'&&S.hard==='soft')bad.push('你想要柔软的手感，但这种材料是硬的');
+  if(bad.length)warn.push(`你选了 ${M[S.mat].n}：${bad.join('；')}。更推荐 ${M[mk].n}。参数仍按你选的材料生成。`);
+  else tips.push(`你选的 ${M[S.mat].n} 可以用。如果想再优化，也可以考虑 ${M[mk].n}。`);
+ }
+ const m={...M[use]};
+ if(m.enc&&!enc)warn.push(`${m.n} 打印时怕冷风，开放式机器很容易翘边、开裂、分层。建议换 PETG，或者给机器加罩子。`);
+ if(m.abr||S.color==='glow'){
+  if(S.nozt==='hard')tips.push('硬化钢喷嘴可以放心打碳纤维或夜光耗材。');
+  else if(S.nozt==='ss')warn.push(`不锈钢喷嘴打 ${m.n} 时，打不了多少就会被磨大，出丝变得不准。请换成硬化钢喷嘴，或者改用不含碳纤维的 ${use==='PETGCF'?'PETG HF':use==='PACF'?'PETG HF（有机箱的话也可以用 ASA）':'同类耗材'}。`);
+  else warn.push('碳纤维和夜光耗材会磨损喷嘴，必须用硬化钢喷嘴。可以在机器或 Studio 的打印机设置里确认喷嘴类型（X1C 出厂就是硬化钢）。');
+  if(n===0.2)warn.push('0.2 mm 喷嘴很容易被碳纤维或夜光颗粒堵住。这类耗材请用 0.4 mm 或更大的硬化钢喷嘴。')}
+ if(n===0.2&&(load>=2||S.prio==='strong'))warn.push('0.2 mm 喷嘴挤出的线很细，适合小而精细的模型，不适合受力件。受力件建议用 0.4 或 0.6 mm 喷嘴。');
+ if(n>=0.6&&cat==='decor'&&S.prio==='look')tips.push(`${n} mm 喷嘴打得快，但细小的五官、文字会变糊。追求细节的话，用 0.4 或 0.2 mm 喷嘴更好。`);
+ if(n===0.8&&S.size==='s')warn.push('0.8 mm 喷嘴打 5 cm 以内的小件，细节基本都会丢失，建议换小一点的喷嘴。');
+ if(n===0.6&&LOADED.includes(cat)&&load>=2)tips.push('0.6 mm 喷嘴的线更粗，层间粘合更好，很适合受力件。');
+ if(m.noams)tips.push('TPU 95A HF 请用外挂料架直接送料，不要走 AMS（只有「TPU for AMS」能进 AMS）。');
+ if(food)warn.push('FDM 打印件的层纹会藏细菌，很难洗干净，一般不建议长期接触食物或入口。如果一定要用，选 PETG、只短时接触，并考虑涂食品级涂层。');
+ if(use==='PLA'&&S.color==='matte'){m.st='Bambu PLA Matte'}
+ if(use==='PLA'&&S.color==='silk'){m.st='Bambu PLA Silk+';tips.push('丝绸 PLA 的层间结合比普通 PLA 弱，只适合做装饰。')}
+ if(use==='PLA'&&S.color==='glow'){m.st='Bambu PLA Glow'}
+ if(S.color==='clear'){if(use==='PETG')m.st='Bambu PETG Translucent';else if(use==='PLA')m.st='Bambu PLA Translucent';tips.push('想要更透，可以减少墙层数、关掉填充（或用花瓶模式），层高调小一些。')}
+ // ---- 参数
+ const B={hook:[5,5,40,'gyroid'],bracket:[5,5,40,'gyroid'],mech:[4,5,40,'gyroid'],tool:[4,5,35,'gyroid'],container:[3,4,15,'grid'],enclosure:[3,4,20,'grid'],
+  decor:[3,4,10,'grid'],vase:[3,4,15,'grid'],flex:[2,3,15,'gyroid'],cosplay:[3,4,10,'gyroid'],other:[3,4,15,'grid']}[cat];
+ let [walls,shell,inf,pat]=B,lh=0.20;const R={};const W=[];
+ if(LOADED.includes(cat)&&load){const t=[[4,25],[5,40],[6,50],[6,60]][load-1];walls=Math.max(walls,t[0]);inf=Math.max(inf,t[1]);shell=Math.max(shell,5)}
+ if(S.prio==='look'){lh=['decor','cosplay','vase'].includes(cat)&&S.size!=='l'?0.12:0.16}
+ else if(S.prio==='strong'){walls=Math.min(walls+1,6);inf=Math.min(inf+10,60);shell=Math.max(shell,5)}
+ else if(S.prio==='fast'){lh=(S.size==='l'&&!['mech','decor'].includes(cat))?0.28:0.24;inf=Math.max(inf-5,10)}
+ else if(cat==='decor')lh=0.16;
+ if(S.size==='s'&&lh>0.2)lh=0.2;
+ if(cat==='mech'&&lh>0.2)lh=0.2;
+ lh=Math.round(lh*n/0.4*100)/100;
+ if(use==='TPU'){walls=Math.min(walls,3);inf=S.hard==='soft'?Math.min(inf,15):inf;pat='gyroid'}
+ if(water){walls=Math.max(walls,4);shell=Math.max(shell,5)}
+ if(n>0.4)walls=Math.max(2,Math.ceil(Math.round(walls*0.4/n*100)/100));else if(n<0.4)walls=Math.min(8,Math.ceil(walls*1.5));
+ const spiral=cat==='vase'&&!water&&S.prio!=='strong';
+ R.layer_height=lh.toFixed(2);
+ if(!spiral){R.wall_loops=String(walls);R.top_shell_layers=String(Math.max(3,Math.ceil(shell*0.2/lh-1e-9),Math.ceil(0.8/lh-1e-9)));R.bottom_shell_layers=String(Math.max(3,Math.ceil((shell-1)*0.2/lh-1e-9),Math.ceil(0.6/lh-1e-9)));R.sparse_infill_density=inf+'%';R.sparse_infill_pattern=pat}
+ if(['decor','mech','flex','cosplay'].includes(cat)||S.prio==='look')R.wall_generator='arachne';
+ R.seam_position=['decor','cosplay','vase'].includes(cat)?'back':'aligned';
+ if(S.prio==='look'&&['container','enclosure','tool'].includes(cat))R.ironing_type='top';
+ let sup;if(S.sup==='yes')sup=true;else if(S.sup==='flat'||S.sup==='no')sup=false;else sup=!['container','vase'].includes(cat);
+ if(spiral)sup=false;
+ R.enable_support=sup?'1':'0';
+ if(sup){R.support_type='tree(auto)';R.support_threshold_angle='30';if(['decor','cosplay'].includes(cat))R.support_style='tree_hybrid'}
+ if(S.sup==='no'&&!['container','vase'].includes(cat))warn.push('关闭了支撑。切片后请在预览里看一下：悬空超过约 45° 的地方会塌丝，可能需要换个摆放方向。');
+ let brim='auto_brim',bw=null;
+ if(m.enc||use==='PACF'){brim='outer_only';bw=S.size==='l'?8:5}
+ if(S.size==='tall'){brim='outer_only';bw=Math.max(bw||0,6);tips.push('又高又细的模型容易被喷嘴碰倒：加了外侧 Brim。如果还是晃，可以在模型旁边加一个辅助支撑柱。')}
+ R.brim_type=brim;if(bw)R.brim_width=String(bw);
+ if(spiral){R.spiral_mode='1';tips.push('花瓶模式只打一层外壁、没有顶面，打得快又通透，但只能做装饰，不能受力也不适合装水。')}
+ if(S.color==='multi'){R.enable_prime_tower='1';tips.push('多色打印会自动启用擦拭塔，并且每次换色都会冲刷浪费一些耗材。颜色越少、换色层越少越省。')}
+ // ---- 摆放
+ const O={
+  hook:['侧躺打印（最重要！）',['把挂钩「放倒」，让钩子的弯曲轮廓整个平贴在打印板上。从上往下看，要能看到完整的 J 形。','这样每一层都含有完整的钩子形状，挂东西时受力的是塑料丝本身，而不是层与层之间的粘合。','千万不要按使用时的样子竖着打：层线会正好横在钩子根部，一扯就沿着层线断。','Studio 里的做法：选中模型，按 F 键（「放置在面上」）点模型侧面；或者用旋转工具 R 转 90°。']],
+  bracket:['侧躺打印，让受力方向顺着层线',['L 形或三角形支架要侧放，让 L 的轮廓平贴在打印板上，而不是立着打。','这样托板和背板的连接处不会正好落在层线上。','侧放后螺丝孔会变成横向的孔，顶部可能有点下垂：开自动支撑，或者把孔设计成水滴形。','转角处加圆角或加强筋，比加填充更有效。']],
+  mech:['按受力方向摆放',['齿轮平放（齿面朝上），每个齿都是完整的一层层，强度最高。','细长的轴、销最好平躺打印，竖着打的细轴很容易从层间断开。','卡扣的弹性臂要和打印板平行，不能让它沿 Z 方向弯曲。','需要精确配合的孔，打一个试件量一下尺寸，再在 Studio 的「X-Y 孔洞补偿」里微调。']],
+  tool:['最长的方向平贴打印板',['把工具最长、受力最大的方向放平，让层线和受力方向平行。','把手、杠杆这类部位千万不要竖着打。']],
+  container:['开口朝上，底面贴平台',['盒子正放，底面贴平台，通常不需要支撑。','盖子顶面朝下打，贴着纹理板的一面会有漂亮的纹理。']],
+  enclosure:['大平面朝下',['外壳把最大的平面朝下，外观面贴纹理板能得到均匀的纹理。','螺丝柱如果会受力，在 Studio 里给它单独加墙层（右键模型 → 添加修改器）。']],
+  decor:['底座贴平台，脸朝外',['让底座或最大的平面贴平台。','脸部、正面这些重要细节不要朝下，支撑会在那里留下痕迹。','接缝已经设成放在背面。']],
+  vase:['正立打印',['花瓶正放，底面贴平台。']],
+  flex:['大平面朝下',['手机壳背面贴平台、开口朝上打印。','TPU 打得慢是正常的，不要为了快去调高速度。']],
+  cosplay:['分件打印再拼接',['超过打印尺寸的道具先在 Studio 里用「切割」工具分件，再粘起来。','让大曲面朝上，减少支撑和后期打磨。']],
+  other:['通用原则',['让最大的平面贴平台。','如果有受力部位，让受力方向和层线平行，不要让力把层与层「撕开」。']]}[cat];
+ const base={0.2:`0.10mm Standard @BBL ${code} 0.2 nozzle`,0.4:`0.20mm Standard @BBL ${code}`,0.6:`0.30mm Standard @BBL ${code} 0.6 nozzle`,0.8:`0.40mm Standard @BBL ${code} 0.8 nozzle`}[n];
+ const name=`向导 ${CAT[cat].n.split(/[ （/]/)[0]} ${m.n} ${n}mm @BBL ${code}`;
+ const json=Object.assign({type:'process',name,inherits:base,from:'User',instantiation:'true',print_settings_id:name,version:'1.10.0.0'},R);
+ return {n,base,p,code,enc,mk,use,m,alt,auto,why,warn,tips,R,O,name,json,lh,walls,inf,sup,spiral};
+}
+
+/* ---------- 手动对照表 ---------- */
+const PAT={gyroid:'螺旋体（Gyroid）',grid:'网格',cubic:'立方体'},BR={auto_brim:'自动',outer_only:'仅外侧',no_brim:'无'};
+function rows(r){
+ const R=r.R,o=[],rel=r.lh/r.n;const add=(path,n,v,w)=>o.push([path,n,v,w]);
+ add('顶部「打印机」下拉框','喷嘴直径',r.n+' mm','选打印机时选对应喷嘴，喷嘴直径属于打印机设置');
+ add('质量 › 层高','层高',R.layer_height+' mm',rel<=0.35?'层纹更细，外观更好，但耗时更长':rel>=0.6?'层更厚，打得更快':'这个喷嘴的标准层高，强度和速度比较均衡');
+ if(R.wall_generator)add('质量 › 墙','墙生成器','Arachne','细小特征和文字更完整');
+ add('质量 › 接缝','接缝位置',R.seam_position==='back'?'背面':'对齐','把每层起点的小疙瘩'+(R.seam_position==='back'?'藏在背面':'排成一条线'));
+ if(R.ironing_type)add('质量 › 熨烫','熨烫类型','顶面','顶面会更平滑（会多花一些时间）');
+ if(R.wall_loops){add('强度 › 墙','墙层数',R.wall_loops,+R.wall_loops>=5?'强度主要靠墙层数：比加填充更有效':'足够日常使用');
+  add('强度 › 顶部/底部壳体','顶部壳体层数',R.top_shell_layers,'顶面不漏缝');add('强度 › 顶部/底部壳体','底部壳体层数',R.bottom_shell_layers,'');
+  add('强度 › 稀疏填充','稀疏填充密度',R.sparse_infill_density,parseInt(R.sparse_infill_density)>=40?'受力件需要更密的内部':'不受力，填充少可以省料省时间');
+  add('强度 › 稀疏填充','稀疏填充图案',PAT[R.sparse_infill_pattern],R.sparse_infill_pattern==='gyroid'?'各个方向强度均匀':'打得快')}
+ add('支撑','开启支撑',R.enable_support==='1'?'开':'关',R.enable_support==='1'?'只在需要的地方自动生成':'省料、表面更干净');
+ if(R.support_type){add('支撑','类型','树状（自动）','好拆，留痕少');add('支撑','阈值角度','30°','比这更平的悬空才会加支撑')}
+ if(R.support_style)add('支撑','样式','树状混合','手办细节更好支撑');
+ add('其他 › 底座','Brim 类型',BR[R.brim_type],R.brim_type==='outer_only'?'防止翘边或被碰倒':'Studio 自动判断');
+ if(R.brim_width)add('其他 › 底座','Brim 宽度',R.brim_width+' mm','');
+ if(R.spiral_mode)add('其他 › 特殊模式','花瓶模式','开','只打单层外壁');
+ if(R.enable_prime_tower)add('其他 › 擦拭塔','启用擦拭塔','开','多色换色时清理喷嘴');
+ return o;
+}
+
+/* ---------- 挂钩示意图 ---------- */
+function orientSvg(){
+ const J='M60 22 L60 112 Q60 150 98 150 Q136 150 136 112 L136 96';
+ const bad=`<svg viewBox="0 0 200 175" aria-hidden="true"><defs><pattern id="st" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="5" fill="var(--mute)"/></pattern><mask id="jm"><path d="${J}" stroke="#fff" stroke-width="24" fill="none" stroke-linecap="round"/></mask></defs><rect x="20" y="5" width="160" height="165" fill="url(#st)" mask="url(#jm)"/><path d="M44 120 l8 -4 l6 5 l8 -5 l8 4" stroke="var(--bad)" stroke-width="3" fill="none"/><rect x="10" y="166" width="180" height="6" rx="2" fill="var(--line)"/></svg>`;
+ const good=`<svg viewBox="0 0 200 175" aria-hidden="true"><path d="${J}" stroke="var(--ok)" stroke-width="24" fill="none" stroke-linecap="round"/><path d="${J}" stroke="var(--panel)" stroke-width="15" fill="none" stroke-linecap="round"/><path d="${J}" stroke="var(--ok)" stroke-width="9" fill="none" stroke-linecap="round"/><path d="${J}" stroke="var(--panel)" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
+ return `<div class="orient"><figure>${bad}<figcaption>✗ 竖着打：层线横穿钩子，容易断</figcaption></figure><figure>${good}<figcaption>✓ 侧躺打：每层都是完整钩子</figcaption></figure></div>`;
+}
+
+/* ---------- 渲染 ---------- */
+const log=$('log'),opts=$('opts'),tk=$('ticket');let multiSel=new Set(),cur=null;
+const lbl=(st,v)=>{if(st.input)return v;if(st.id==='cat'&&CAT[v])return CAT[v].n;const o=st.opts();return Array.isArray(v)?v.map(x=>o.find(y=>y.v===x)?.l||x).join('、'):(o.find(y=>y.v===v)?.l||v)};
+function bubble(cls,html){const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;log.appendChild(d);return d}
+function next(){return STEPS.find(st=>!(st.id in S)&&!(st.skip&&st.skip()))}
+function render(){
+ log.innerHTML='';
+ hist.forEach((h,i)=>{const st=STEPS.find(x=>x.id===h.id);
+  if(h.ai){if(i===0||!hist[i-1].ai)bubble('bot',esc('我从你的描述里读出了这些。不对的话点「改」：'));bubble('me',`<span><span class="aitag">AI 识别</span>${esc(ASKED_LABEL[h.id])}：${esc(lbl(st,h.v))}</span><button type="button" data-i="${i}" aria-label="修改这个回答">改</button>`);return}
+  bubble('bot',esc(h.q));bubble('me',`<span>${esc(lbl(st,h.v))}</span><button type="button" data-i="${i}" aria-label="修改这个回答">改</button>`)});
+ cur=busy?null:next();opts.innerHTML='';multiSel=new Set();
+ if(busy){bubble('bot typing',esc(busy));$('txt').placeholder='请稍等…'}
+ else if(cur){const q=cur.q();bubble('bot',esc(q));cur._q=q;
+  const rec=cur.rec?cur.rec():null;if(cur.multi)multiSel=new Set(cur.pre?cur.pre():[]);
+  opts.innerHTML=cur.opts().map(o=>`<button type="button" class="chip${multiSel.has(o.v)?' on':''}" data-v="${esc(o.v)}">${esc(o.l)}${o.v===rec?'<small>推荐</small>':''}</button>`).join('')+(cur.multi?'<button type="button" class="chip go" data-go="1">确定</button>':'');
+  $('txt').placeholder=cur.input?'描述你要打印的东西…':'也可以直接打字回答…';
+ }else{bubble('bot',esc('好了！右边就是为你生成的打印方案。\n点「下载预设文件」导入 Bambu Studio；如果导入不成功，就照着参数表手动填。想改哪个回答，点它旁边的「改」。'+(ai.on()?'\n对方案有疑问，可以直接在下面的输入框问我。':'')));
+  qa.forEach(x=>{bubble('me',`<span>${esc(x.q)}</span>`);bubble('bot',`<span class="aitag">AI</span>${esc(x.a)}`)});
+  if(qaBusy)bubble('bot typing',esc('思考中…'));
+  $('txt').placeholder=ai.on()?'问问这个方案，例如：为什么不用 PLA？':'想改哪项，点上面回答旁的「改」'}
+ ticket();save();log.scrollTop=log.scrollHeight;
+}
+async function answer(v){if(!cur||busy)return;const id=cur.id;S[id]=v;hist.push({id,v,q:cur._q});
+ if(id==='item'){delete S.cat;if(ai.on()){busy='正在理解你的描述…';render();try{await aiExtract(v)}catch(e){toast('AI 识别失败，改为逐项提问：'+String(e.message||e).slice(0,60))}busy=null}}
+ render()}
+function rewind(i){if(busy)return;const keep=hist.slice(0,i);for(const k of Object.keys(S))delete S[k];keep.forEach(h=>S[h.id]=h.v);hist=keep;qa=[];aiTipsText=null;render()}
+
+function ticket(){
+ const done=!next();
+ const ans=hist.filter(h=>h.id!=='enc').map(h=>{const st=STEPS.find(x=>x.id===h.id);return `<dt>${ASKED_LABEL[h.id]}</dt><dd>${esc(lbl(st,h.v))}</dd>`}).join('');
+ if(!done){tk.innerHTML=`<div class="tk-head"><h2>打印单</h2><span>${hist.length} / ${STEPS.filter(s=>!(s.skip&&s.skip())).length} 项</span></div><div class="sec">${ans?`<dl class="ans">${ans}</dl>`:'<p class="empty">在左边回答问题，这里会一项项填好，最后生成预设文件和参数表。</p>'}</div><div class="sec"><h3>为什么摆放方向这么重要</h3><p class="note" style="margin:0">3D 打印件是一层层叠起来的，层与层之间最脆弱，强度往往只有层内的一半甚至更低。所以同一个零件，摆放方向不对，参数再好也一扯就断。</p>${orientSvg()}</div>`;return}
+ const r=compute(),m=r.m,rs=rows(r);
+ tk.innerHTML=`<div class="tk-head"><h2>${esc(S.item)}</h2><span>${esc(r.p.l)} · ${r.n} mm 喷嘴</span></div>
+ <div class="sec"><h3>耗材</h3><div class="mat">${esc(m.n)}</div><p class="note" style="margin:4px 0 0">Studio 里选：<b>${esc(m.st)}</b>（第三方耗材选同类的 Generic 预设）</p>
+  <ul>${r.why.map(x=>`<li>${esc(x)}</li>`).join('')}${r.alt&&r.auto?`<li>备选：${esc(r.alt)}</li>`:''}</ul>
+  <dl class="ans" style="margin-top:10px"><dt>打印板</dt><dd>${esc(m.plate)}</dd><dt>烘干</dt><dd>${esc(m.dry)}</dd><dt>耐热</dt><dd>${esc(m.heat)}</dd></dl></div>
+ <div class="sec"><div class="big"><div><b>${r.lh.toFixed(2)} mm</b><span>层高</span></div>${r.spiral?'<div><b>花瓶模式</b><span>单层外壁</span></div>':`<div><b>${r.walls} 层</b><span>墙</span></div><div><b>${esc(r.R.sparse_infill_density)}</b><span>填充</span></div>`}<div><b>${r.sup?'自动树状':'不加'}</b><span>支撑</span></div></div>
+  ${r.warn.map(x=>`<div class="warn">${esc(x)}</div>`).join('')}${r.tips.map(x=>`<div class="tip">${esc(x)}</div>`).join('')}</div>
+ <div class="sec"><h3>摆放方向：${esc(r.O[0])}</h3>${['hook','bracket','tool'].includes(S.cat)?orientSvg():''}<ol>${r.O[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  <p class="note">预设文件管不了摆放方向，这一步要你在 Studio 里手动转好。</p></div>
+ <div class="sec"><h3>一键导入 Bambu Studio</h3>
+  <div class="acts"><button class="btn acc" type="button" id="dl">下载预设文件 .json</button><button class="btn alt" type="button" id="cj">复制 JSON</button><button class="btn alt" type="button" id="ct">复制参数清单</button></div>
+  <ol><li>先确认 Studio 里已经添加了 <b>${esc(r.p.l)}（${r.n} 喷嘴）</b>，这份预设是在官方的「${esc(r.base)}」基础上改的。</li><li>菜单「文件 › 导入 › 导入配置…」，选中下载的 .json 文件。</li><li>在左侧「工艺」下拉框的用户预设里，选 <b>${esc(r.name)}</b>。</li><li>耗材选 <b>${esc(m.st)}</b>，按上面的说明转好方向，切片，检查预览再打印。</li></ol>
+  <details><summary>查看 JSON 内容</summary><pre>${esc(JSON.stringify(r.json,null,2))}</pre></details></div>
+ <div class="sec"><h3>导入不了？对照这张表手动填</h3><p class="note" style="margin:0 0 6px">有些参数要先打开参数面板右上角的「高级」开关才看得到。菜单名称不同版本可能略有出入，可以用参数区的搜索框搜参数名。</p>
+  <table class="stack"><thead><tr><th>位置</th><th>参数</th><th>设为</th><th>原因</th></tr></thead><tbody>${rs.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="v">${esc(x[2])}</td><td class="why">${esc(x[3])}</td></tr>`).join('')}</tbody></table></div>
+ ${ai.on()?`<div class="sec"><h3>AI 补充建议</h3>${aiTipsText?`<p class="note" style="margin:0 0 6px">由 ${esc(ai.label())} 生成，仅供参考，参数以上表为准。</p><ul>${aiTipsText.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p class="note" style="margin:0">让 AI 针对「${esc(S.item)}」补充设计、摆放和后处理方面的建议。</p>`}<div class="acts"><button class="btn alt" type="button" id="aiTips">${aiTipsText?'重新生成':'生成建议'}</button></div></div>`:''}`;
+ if($('aiTips'))$('aiTips').onclick=aiTips;
+ $('dl').onclick=()=>download(r);$('cj').onclick=()=>copy(JSON.stringify(r.json,null,2),'JSON 已复制');
+ $('ct').onclick=()=>copy(`${S.item}｜${r.p.l}｜${r.n} mm 喷嘴｜耗材 ${m.st}\n`+rs.map(x=>`${x[0]} › ${x[1]}：${x[2]}`).join('\n')+`\n摆放：${r.O[0]}`,'参数清单已复制');
+}
+
+/* ---------- 下载 / 复制 ---------- */
+let dlApi;const dlReady=(async()=>{try{dlApi=window.claude?.use?await window.claude.use('downloads'):null}catch(e){dlApi=null}})();
+async function download(r){
+ const fn=`${r.name.replace(/[\\/:*?"<>|@]/g,'').replace(/\s+/g,'_')}.json`,data=JSON.stringify(r.json,null,2);
+ if(dlApi){try{await dlApi.save({filename:fn,data,mimeType:'application/json'});toast('已保存 '+fn);return}catch(e){toast('没有保存，可以改用「复制 JSON」');return}}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();toast('开始下载 '+fn)}
+ catch(e){toast('当前环境不能下载，请用「复制 JSON」，粘贴到记事本后另存为 .json')}
+}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('复制失败，请展开 JSON 手动选择复制')}}
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2600)}
+
+/* ---------- AI 模型（可选） ---------- */
+let busy=null,qa=[],qaBusy=false,aiTipsText=null,sampleApi=null;
+const AIP={
+ none:{n:'不使用模型（规则版）'},
+ claude:{n:'Claude（claude.ai 内置，无需 Key）',kind:'sample',help:'只在 claude.ai 上打开这个页面时可用，第一次使用会请你确认授权。'},
+ ollama:{n:'Ollama（本机运行）',kind:'oai',url:'http://localhost:11434/v1',model:'qwen2.5:14b',nokey:1,help:'完全离线。先设置环境变量 OLLAMA_ORIGINS=* 并重启 Ollama，否则浏览器会拦截。模型名填 ollama list 里看到的名字。'},
+ lmstudio:{n:'LM Studio（本机运行）',kind:'oai',url:'http://localhost:1234/v1',model:'',nokey:1,help:'完全离线。在 LM Studio 的本地服务器设置里启动服务并打开 CORS，模型名填已加载的模型。'},
+ openai:{n:'OpenAI',kind:'oai',url:'https://api.openai.com/v1',model:'gpt-4o-mini'},
+ deepseek:{n:'DeepSeek',kind:'oai',url:'https://api.deepseek.com/v1',model:'deepseek-chat'},
+ qwen:{n:'通义千问（阿里云百炼）',kind:'oai',url:'https://dashscope.aliyuncs.com/compatible-mode/v1',model:'qwen-plus'},
+ kimi:{n:'Kimi（月之暗面）',kind:'oai',url:'https://api.moonshot.cn/v1',model:'moonshot-v1-8k'},
+ anthropic:{n:'Claude API（Anthropic）',kind:'anth',url:'https://api.anthropic.com/v1',model:'claude-haiku-5-5'},
+ custom:{n:'其他 OpenAI 兼容接口',kind:'oai',url:'',model:'',help:'填写服务商提供的 OpenAI 兼容地址（通常以 /v1 结尾）。'}};
+let cfg={p:'none',url:'',model:'',key:'',rem:true};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('bbwiz-ai')||'{}'))}catch(e){}
+const onClaudeAi=!!(window.claude&&window.claude.use);
+const ai={
+ on(){return cfg.p!=='none'&&AIP[cfg.p]&&(cfg.p!=='claude'||!!sampleApi)},
+ label(){const d=AIP[cfg.p];return d.kind==='sample'?'Claude':`${d.n.split('（')[0]} · ${cfg.model}`},
+ async ask(sys,user){
+  const d=AIP[cfg.p];
+  if(d.kind==='sample'){const r=await sampleApi([{role:'user',content:sys+'\n\n'+user}],{modelTier:'quick',cache:false});return clean(r.text)}
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),90000);
+  try{let res;const base=cfg.url.replace(/\/+$/,'');
+   if(d.kind==='anth'){res=await fetch(base+'/messages',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cfg.model,max_tokens:1500,system:sys,messages:[{role:'user',content:user}]})})}
+   else{const h={'content-type':'application/json'};if(cfg.key)h.authorization='Bearer '+cfg.key;
+    res=await fetch(base+'/chat/completions',{method:'POST',signal:ctl.signal,headers:h,body:JSON.stringify({model:cfg.model,messages:[{role:'system',content:sys},{role:'user',content:user}],stream:false})})}
+   const txt=await res.text();if(!res.ok)throw new Error(`HTTP ${res.status}：${txt.slice(0,120)}`);
+   const j=JSON.parse(txt);return clean(d.kind==='anth'?(j.content||[]).map(c=>c.text||'').join(''):j.choices?.[0]?.message?.content||'')}
+  catch(e){if(e.name==='AbortError')throw new Error('等待超时');if(e instanceof TypeError)throw new Error(onClaudeAi?'claude.ai 上的页面不能访问其他网站，请用离线 HTML 文件，或改选「Claude（内置）」':'连不上接口：可能是地址不对、服务没启动，或被跨域（CORS）拦截');throw e}
+  finally{clearTimeout(to)}}};
+const clean=t=>String(t||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();
+function pickJson(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('AI 没有返回 JSON');return JSON.parse(t.slice(a,b+1))}
+const AI_FIELDS=['cat','load','env','hard','mat','sup','color','prio','size','noz'];
+function optsOf(id){if(id==='cat')return Object.entries(CAT).map(([v,c])=>({v,l:c.n}));return STEPS.find(s=>s.id===id).opts()}
+function validV(id,v){const o=optsOf(id).map(x=>x.v);const st=STEPS.find(s=>s.id===id);
+ if(st.multi){if(!Array.isArray(v))v=v==null?null:[v];if(!v)return null;v=[...new Set(v.map(String))].filter(x=>o.includes(x));return v.length?v:null}
+ if(v==null||Array.isArray(v))return null;v=String(v);return o.includes(v)?v:null}
+async function aiExtract(text){
+ const schema=AI_FIELDS.map(id=>`${id}: ${optsOf(id).map(o=>`"${o.v}"=${o.l}`).join('；')}`).join('\n');
+ const sys=`你在帮 3D 打印新手整理需求。根据用户对要打印物品的描述，提取下列字段。只在描述里明确提到或能非常确定推断时才填写，否则填 null；env 是数组；mat 和 noz 只有用户明确说了才填，不要替用户推荐。只输出一个 JSON 对象，不要其他文字。\n字段和可选值：\n${schema}`;
+ const o=pickJson(await ai.ask(sys,`打印机：${pr(S.printer).l}\n用户描述：${text}`));
+ for(const st of STEPS){if(!AI_FIELDS.includes(st.id)||st.id in S||(st.skip&&st.skip()))continue;
+  const v=validV(st.id,o[st.id]);if(v!=null){S[st.id]=v;hist.push({id:st.id,v,q:'',ai:1})}}
+}
+async function aiMap(st,text){
+ const o=optsOf(st.id);const sys=`把用户的回答对应到选项上。${st.multi?'可以多选，v 用数组。':'只能选一个。'}实在对应不上就让 v 为 null。只输出 JSON，例如 {"v":"${o[0].v}"}。`;
+ const r=pickJson(await ai.ask(sys,`问题：${st._q||ASKED_LABEL[st.id]}\n选项：${o.map(x=>`"${x.v}"=${x.l}`).join('；')}\n用户回答：${text}`));return validV(st.id,r.v)}
+function planCtx(){const r=compute();return JSON.stringify({物品:S.item,类别:CAT[S.cat].n,回答:Object.fromEntries(hist.map(h=>[ASKED_LABEL[h.id],lbl(STEPS.find(x=>x.id===h.id),h.v)])),推荐耗材:r.m.n,Studio耗材预设:r.m.st,理由:r.why,警告:r.warn,提示:r.tips,摆放:r.O,喷嘴:r.n+'mm',工艺参数:r.R})}
+async function aiAsk(q){qaBusy=true;render();let a;
+ try{a=await ai.ask('你是拓竹（Bambu Lab）3D 打印的助手，面向新手，用简体中文简短回答（不超过 200 字，不用 Markdown）。下面是工具已经算好的打印方案，回答要和它一致，不要自己改参数数值；如果用户想改需求，告诉他点对应回答旁边的「改」。不确定的事情直说不确定。\n方案：'+planCtx(),q)}
+ catch(e){a='出错了：'+(e.message||e)}
+ qa.push({q,a:a||'（没有回复）'});qaBusy=false;render()}
+async function aiTips(){const b=$('aiTips');if(b){b.disabled=true;b.textContent='生成中…'}
+ try{const t=await ai.ask('你是拓竹 3D 打印的老手，给新手补充 3 到 5 条针对这个物品的实用建议：模型设计（比如圆角、加强筋、孔位）、摆放、打印后的处理和使用注意。不要重复方案里已经有的内容，不要改参数数值。每条一句话，以「- 」开头，用简体中文，不用 Markdown 加粗。\n方案：'+planCtx(),'请给建议。');
+  aiTipsText=t.split('\n').map(x=>x.replace(/^\s*([-*•]|\d+[.、)])\s*/,'').trim()).filter(Boolean).slice(0,6);if(!aiTipsText.length)throw new Error('AI 没有返回内容')}
+ catch(e){toast('生成失败：'+String(e.message||e).slice(0,60))}
+ ticket()}
+/* 设置面板 */
+const ov=$('aiOv');
+function aiBtn(){$('aiBtn').textContent='AI 模型：'+(ai.on()?ai.label():cfg.p==='claude'?'等待 claude.ai 授权':'未启用')}
+function fillSel(){$('aiP').innerHTML=Object.entries(AIP).filter(([k])=>k!=='claude'||sampleApi).map(([k,d])=>`<option value="${k}">${esc(d.n)}</option>`).join('')}
+function showRows(fromPreset){const k=$('aiP').value,d=AIP[k];
+ if(fromPreset){$('aiUrl').value=d.url||'';$('aiModel').value=d.model||''}
+ const api=d.kind==='oai'||d.kind==='anth';$('rowUrl').style.display=$('rowModel').style.display=api?'':'none';
+ $('rowKey').style.display=$('rowRem').style.display=api&&!d.nokey?'':'none';
+ $('aiHelp').textContent=[d.help||(api&&!d.nokey?'Key 只保存在你自己的浏览器里，直接发给服务商，不经过任何第三方。不要把存了 Key 的电脑给别人用。':''),onClaudeAi&&api?'注意：当前在 claude.ai 中打开，浏览器会拦截访问其他网站。要用这个服务商，请用下载的离线 HTML 文件。':''].filter(Boolean).join('\n');$('aiMsg').textContent=''}
+function readForm(){return {p:$('aiP').value,url:$('aiUrl').value.trim(),model:$('aiModel').value.trim(),key:$('aiKey').value.trim(),rem:$('aiRem').checked}}
+function persist(){try{localStorage.setItem('bbwiz-ai',JSON.stringify(cfg.rem?cfg:{...cfg,key:''}))}catch(e){}}
+$('aiBtn').onclick=()=>{fillSel();$('aiP').value=AIP[cfg.p]&&(cfg.p!=='claude'||sampleApi)?cfg.p:'none';showRows(false);$('aiUrl').value=cfg.url||AIP[$('aiP').value].url||'';$('aiModel').value=cfg.model||AIP[$('aiP').value].model||'';$('aiKey').value=cfg.key||'';$('aiRem').checked=cfg.rem!==false;ov.classList.add('show');$('aiP').focus()};
+$('aiP').onchange=()=>showRows(true);
+$('aiClose').onclick=()=>ov.classList.remove('show');
+ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')ov.classList.remove('show')});
+function check(f){const d=AIP[f.p];if(f.p==='none')return '';if((d.kind==='oai'||d.kind==='anth')&&!/^https?:\/\//.test(f.url))return '请填写以 http:// 或 https:// 开头的接口地址';if((d.kind==='oai'||d.kind==='anth')&&!f.model)return '请填写模型名';if((d.kind==='oai'||d.kind==='anth')&&!d.nokey&&!f.key)return '请填写 API Key';return ''}
+$('aiSave').onclick=()=>{const f=readForm(),err=check(f);const m=$('aiMsg');if(err){m.className='aimsg err';m.textContent=err;return}cfg=f;persist();aiBtn();ov.classList.remove('show');render();toast(ai.on()?'已启用 '+ai.label():'已切换为规则版')};
+$('aiTest').onclick=async()=>{const f=readForm(),err=check(f),m=$('aiMsg');if(f.p==='none'){m.className='aimsg';m.textContent='规则版不需要测试。';return}if(err){m.className='aimsg err';m.textContent=err;return}
+ const old=cfg;cfg=f;m.className='aimsg';m.textContent='连接中…';
+ try{const t=await ai.ask('你是连通性测试。','只回复两个字：成功');m.className='aimsg ok';m.textContent='连接成功，模型回复：'+t.slice(0,40)}catch(e){m.className='aimsg err';m.textContent='连接失败：'+(e.message||e)}finally{cfg=old}};
+(async()=>{try{sampleApi=window.claude?.use?await window.claude.use('sample'):null}catch(e){sampleApi=null}aiBtn();if(cfg.p==='claude')render()})();
+aiBtn();
+
+/* ---------- 交互 ---------- */
+opts.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;
+ if(cur.multi){if(b.dataset.go){if(!multiSel.size){toast('至少选一项');return}answer([...multiSel]);return}
+  const v=b.dataset.v;if(v==='room'){multiSel=new Set(['room'])}else{multiSel.delete('room');multiSel.has(v)?multiSel.delete(v):multiSel.add(v)}
+  if(!multiSel.size)multiSel.add('room');
+  for(const c of opts.querySelectorAll('.chip[data-v]'))c.classList.toggle('on',multiSel.has(c.dataset.v));return}
+ answer(b.dataset.v)});
+log.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)rewind(+b.dataset.i)});
+$('form').addEventListener('submit',async e=>{e.preventDefault();const t=$('txt').value.trim();if(!t||busy||qaBusy)return;
+ if(!cur){if(!ai.on()){toast('要提问的话，先点右上角启用 AI 模型');return}$('txt').value='';await aiAsk(t);return}
+ if(cur.input){$('txt').value='';answer(t);return}
+ const o=cur.opts(),low=t.toLowerCase();
+ let hit=o.find(x=>x.l.toLowerCase()===low)||o.find(x=>x.l.toLowerCase().includes(low)||low.includes(x.l.toLowerCase().split(/[ （(，]/)[0]));
+ if(cur.id==='cat'&&!hit){const g=guessCat(t);if(g!=='other')hit={v:g}}
+ if(cur.id==='mat'&&/推荐|不懂|不知道|随便/.test(t))hit={v:'auto'};
+ if(cur.id==='printer'&&!hit){const u=t.toUpperCase().replace(/\s/g,'');hit=PR.find(p=>u.includes(p.v)||p.l.toUpperCase().replace(/\s/g,'').includes(u))}
+ if(!hit&&ai.on()){const st=cur;$('txt').value='';busy='正在理解你的回答…';render();let v=null;try{v=await aiMap(st,t)}catch(e){toast('AI 出错：'+String(e.message||e).slice(0,60))}busy=null;render();
+  if(v!=null&&cur===st||v!=null&&cur&&cur.id===st.id){answer(v);return}if(v==null){$('txt').value=t;toast('没认出来，请点选下方的选项')}return}
+ if(!hit){toast('没认出来，请点选下方的选项');return}
+ $('txt').value='';if(cur.multi)answer([hit.v]);else answer(hit.v)});
+$('reset').onclick=()=>rewind(0);
+function save(){try{localStorage.setItem('bbwiz',JSON.stringify(hist))}catch(e){}}
+try{const h=JSON.parse(localStorage.getItem('bbwiz')||'[]');if(Array.isArray(h))h.forEach(x=>{if(x&&STEPS.some(s=>s.id===x.id)){S[x.id]=x.v;hist.push(x)}})}catch(e){}
+render();
+}
+</script>
+</body>
+</html>
